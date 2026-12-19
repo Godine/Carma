@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.venv/
+# Downloaded pages and the database stay local: they hold scraped third-party content.
+phase0/data/
+phase0/RESULT*.md
