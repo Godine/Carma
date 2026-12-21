@@ -11,11 +11,14 @@
     "typecheck": "tsc --noEmit",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx src/db/migrate.ts",
-    "db:seed": "tsx src/db/seed.ts"
+    "db:seed": "tsx src/db/seed.ts",
+    "db:import": "tsx src/import/cli.ts",
+    "db:clear-sample": "tsx src/db/clear-sample.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.3",
     "@fontsource-variable/manrope": "^5.3.2",
+    "csv-parse": "^7.0.3",
     "drizzle-orm": "^0.45.4",
     "next": "15.5.31",
     "postgres": "^4.3.0",

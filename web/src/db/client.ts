@@ -22,7 +22,7 @@ const MIGRATIONS = path.join(process.cwd(), "drizzle");
 
 export async function createDb(url = process.env.DATABASE_URL): Promise<{ db: Db; close: () => Promise<void>; migrate: () => Promise<void> }> {
   if (url && /^postgres(ql)?:\/\//.test(url)) {
-    const sql = postgres(url, { max: 5 });
+    const sql = postgres(url, { max: 5, onnotice: () => {} });
     const db = drizzlePostgres(sql, { schema });
     return { db, close: () => sql.end(), migrate: () => migratePostgres(db, { migrationsFolder: MIGRATIONS }) };
   }

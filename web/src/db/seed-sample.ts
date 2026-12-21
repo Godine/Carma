@@ -6,10 +6,19 @@ import { models, outlets, reviews } from "./schema";
 
 /**
  * Replace the sample rows (is_sample = true) with the current contents of
- * src/data/sample.ts. Real rows are never touched; a sample slug that clashes
- * with a real row makes the whole transaction fail.
+ * src/data/sample.ts. Refuses to run once any real row exists: invented
+ * reviews must never sit next to real ones.
  */
 export async function seedSample(db: Db): Promise<void> {
+  const real = await Promise.all([
+    db.select({ x: outlets.id }).from(outlets).where(eq(outlets.isSample, false)).limit(1),
+    db.select({ x: models.slug }).from(models).where(eq(models.isSample, false)).limit(1),
+    db.select({ x: reviews.outletId }).from(reviews).where(eq(reviews.isSample, false)).limit(1),
+  ]);
+  if (real.some((r) => r.length > 0)) {
+    throw new Error("The database holds real data; sample data cannot be added to it.");
+  }
+
   const scaleOf = new Map(sampleOutlets.map((o) => [o.id, o.scaleMax]));
   for (const r of sampleReviews) {
     const max = scaleOf.get(r.outletId);

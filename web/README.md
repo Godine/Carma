@@ -43,6 +43,35 @@ Commands:
     npm run db:migrate    # apply drizzle/*.sql
     npm run db:seed       # replace the sample rows; never touches rows with is_sample = false
     npm run db:generate   # after editing schema.ts: writes a new migration to review and commit
+    npm run db:clear-sample   # delete every is_sample row, before importing real data
+
+Sample and real data never mix: the import refuses to run while sample rows exist, and the seed
+refuses to run once real rows exist.
+
+## Importing real reviews
+
+Fill the three files in `import-templates/` (Excel or Google Sheets, one row per line), put them in a
+folder and run:
+
+    npm run db:import -- path/to/folder            # dry run: checks everything, writes nothing
+    npm run db:import -- path/to/folder --apply    # writes
+
+Any of the three files may be left out. French Excel files work as saved ("CSV UTF-8": semicolons,
+decimal commas such as 4,5, dates as 15/03/2025, prices as 129 900). Files in another encoding are
+refused with the Excel menu to use instead.
+
+- `outlets.csv`: `id` (lowercase-with-hyphens), `name`, `country`, `scale_max` (5, 10, 20 or 100),
+  `scale_label` ("sur 20"), `website`.
+- `models.csv`: `slug`, `make`, `name`, `version`, `segment` (citadine, berline or suv), `engine`,
+  `power_hp`, `gearbox`, `boot_litres`; optional `euro_ncap_stars` with `euro_ncap_year`, `price_mad`
+  with `price_checked_on`, `warranty`, and `pros` / `cons` separated by `|`.
+- `reviews.csv`: `outlet_id`, `model_slug`, `score` on the outlet's own scale, `url` of the published
+  test, `published_on`. Scores only: never copy the review's text.
+
+The import is all or nothing: one bad row, or a refusal by the database, and nothing is written. Every
+problem is listed with its file and line. Rows are added or updated, never deleted. Each run that
+writes is logged in the `imports` table with the files' SHA-256 and its counts, and every row it wrote
+carries that `import_id`, so a disputed score can be traced to the file it came from.
 
 ## Run
 
@@ -55,5 +84,5 @@ Commands:
 ## Not done yet
 
 Real reviews (and the legal opinion on showing them), Moroccan prices, car photos, the dealer offer
-form (the buttons are disabled), the used-car section, an admin screen or import for real reviews,
-and hosting with backups for the production database.
+form (the buttons are disabled), the used-car section, an admin screen (the import is a command for
+now), and hosting with backups for the production database.
