@@ -33,8 +33,10 @@ const refYear = () => new Date().getUTCFullYear();
 
 /** One fit per model family, from its published listings. */
 export async function loadFits(db: Db, families?: string[]): Promise<Map<string, { fit: Fit; points: MarketPoint[] }>> {
+  // No families asked for: nothing to fit (and an empty IN list is not valid SQL).
+  if (families && families.length === 0) return new Map();
   const where = families
-    ? and(eq(t.listings.status, "published"), inArray(t.listings.family, families.length ? families : ["\u0000"]))
+    ? and(eq(t.listings.status, "published"), inArray(t.listings.family, families))
     : eq(t.listings.status, "published");
   const rows = await db.select({
     family: t.listings.family, year: t.listings.year, mileageKm: t.listings.mileageKm,
