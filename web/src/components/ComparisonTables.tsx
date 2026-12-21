@@ -139,7 +139,7 @@ export function ComparisonTables({ models, focusSlug, isSample }: Props) {
       <section className="panel" aria-labelledby="critics-title">
         <div>
           <h2 id="critics-title">Notes des critiques</h2>
-          <p className="lead">Ramenées sur 100, la note d&apos;origine en petit. Fond vert : la meilleure de la ligne.</p>
+          <p className="lead">Ramenées sur 100, la note d&apos;origine en petit. Fond orangé : la meilleure de la ligne.</p>
         </div>
         <div className="table-wrap">
           <table className="t">
@@ -150,7 +150,7 @@ export function ComparisonTables({ models, focusSlug, isSample }: Props) {
                 <th scope="row">Note Carma</th>
                 {models.map((m, i) => (
                   <td key={m.slug} className={colClass(i)}>
-                    <span className="total" style={carmaRanks[i] === 1 ? { color: "var(--green)" } : undefined}>{m.carmaScore ?? "–"}</span>
+                    <span className="total" style={carmaRanks[i] === 1 ? { color: "var(--accent-strong)" } : undefined}>{m.carmaScore ?? "–"}</span>
                     {carmaRanks[i] === 1 && <span className="rank-badge">1re</span>}
                   </td>
                 ))}
@@ -171,7 +171,7 @@ export function ComparisonTables({ models, focusSlug, isSample }: Props) {
             {head("Point")}
             <tbody>
               <tr>
-                <th scope="row" style={{ color: "var(--green)" }}>Points forts</th>
+                <th scope="row" style={{ color: "var(--positive)" }}>Points forts</th>
                 {models.map((m, i) => <td key={m.slug} className={colClass(i)}>{m.pros.join(", ")}</td>)}
               </tr>
               <tr>
