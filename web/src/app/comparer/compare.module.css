@@ -3,7 +3,7 @@
 
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
 .card { background: var(--panel); border-radius: var(--radius-lg); padding: 18px; display: flex; flex-direction: column; gap: 12px; }
-.cardFirst { border: 2px solid var(--green); padding: 16px; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.08); }
+.cardFirst { border: 2px solid var(--accent); padding: 16px; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.08); }
 .cardTop { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
 .cardName { font-size: 19px; }
 .cardName a { text-decoration: none; }
@@ -17,9 +17,9 @@
 .small { font-size: 12px; color: var(--muted); }
 .price { font-size: 17px; font-weight: 800; }
 .score { font-size: 32px; font-weight: 800; line-height: 1; }
-.green { color: var(--green); font-weight: 700; }
+.accentText { color: var(--accent-strong); font-weight: 700; }
 .verdict { font-size: 13px; line-height: 1.45; color: var(--ink-2); background: #ececea; border-radius: 10px; padding: 8px 12px; }
-.verdictFirst { background: var(--green-tint); color: var(--ink); }
+.verdictFirst { background: var(--accent-tint); color: var(--ink); }
 .add {
   border: 2px dashed var(--border); border-radius: var(--radius-lg); min-height: 240px; text-decoration: none;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font-size: 15px; font-weight: 600;

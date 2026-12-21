@@ -86,8 +86,8 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
                   <div className={styles.figures}>
                     <div><p className={styles.small}>Prix catalogue</p><p className={styles.price}>{formatMad(m.specs.priceMad)}</p></div>
                     <div className={styles.right}>
-                      <p className={`${styles.small} ${first ? styles.green : ""}`}>{first ? "1re · Note Carma" : "Note Carma"}</p>
-                      <p className={`${styles.score} ${first ? styles.green : ""}`}>{m.carmaScore ?? "–"}</p>
+                      <p className={`${styles.small} ${first ? styles.accentText : ""}`}>{first ? "1re · Note Carma" : "Note Carma"}</p>
+                      <p className={`${styles.score} ${first ? styles.accentText : ""}`}>{m.carmaScore ?? "–"}</p>
                     </div>
                   </div>
                   <p className={`${styles.verdict} ${first ? styles.verdictFirst : ""}`}>{lines[i]}</p>
