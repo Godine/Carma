@@ -1,0 +1,24 @@
+.stack { display: flex; flex-direction: column; gap: 20px; }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.toggle {
+  display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px;
+  background: var(--chip); border-radius: var(--radius-sm); font-size: 14px; font-weight: 600; cursor: pointer;
+}
+.toggle input { width: 18px; height: 18px; accent-color: var(--green); }
+.hint { font-size: 13px; color: var(--muted); }
+
+.phonePicker { display: none; border: none; padding: 0; margin: 0; gap: 8px; }
+.phonePicker legend { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+.phonePicker label { flex: 1 1 0; }
+.phonePicker select {
+  width: 100%; min-height: 44px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+  background: #fff; font: inherit; font-size: 15px; padding: 0 10px;
+}
+.visuallyHidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media (max-width: 640px) {
+  .phonePicker { display: flex; flex-wrap: wrap; }
+  .phoneHidden { display: none; }
+  .stack :global(.t) { min-width: 0; }
+  .stack :global(.t th), .stack :global(.t td) { padding: 12px 10px; }
+}

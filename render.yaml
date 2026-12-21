@@ -1,0 +1,63 @@
+# Render blueprint: the site, its database and the nightly backup, all in
+# Frankfurt. Apply it from the Render dashboard (New > Blueprint). Secrets are
+# marked sync: false and are typed into the dashboard, never written here.
+# See docs/HOSTING.md for the reasoning and the first-deploy steps.
+
+databases:
+  - name: carma-db
+    databaseName: carma
+    user: carma
+    region: frankfurt            # fixed at creation
+    plan: basic-256mb            # smallest paid plan; includes point-in-time recovery
+    postgresMajorVersion: "16"   # keep equal to the image in ops/backup/Dockerfile
+    ipAllowList: []              # no connections from the internet; open it briefly for an import
+
+services:
+  - type: web
+    name: carma-web
+    runtime: node
+    region: frankfurt
+    plan: starter
+    branch: main
+    rootDir: web
+    buildCommand: npm ci && npm run build
+    # Runs before the new version takes traffic; a failed migration stops the deploy.
+    preDeployCommand: npm run db:migrate
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: carma-db
+          property: connectionString
+
+  - type: cron
+    name: carma-db-backup
+    runtime: docker
+    region: frankfurt
+    plan: starter
+    branch: main
+    schedule: "30 2 * * *"       # 02:30 UTC every night
+    dockerfilePath: ./ops/backup/Dockerfile
+    dockerContext: ./ops/backup
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: carma-db
+          property: connectionString
+      - key: BACKUP_DEST
+        value: r2:carma-db-backups/db
+      - key: RCLONE_CONFIG_R2_TYPE
+        value: s3
+      - key: RCLONE_CONFIG_R2_PROVIDER
+        value: Cloudflare
+      - key: RCLONE_CONFIG_R2_ENDPOINT     # https://<account id>.r2.cloudflarestorage.com
+        sync: false
+      - key: RCLONE_CONFIG_R2_ACCESS_KEY_ID
+        sync: false
+      - key: RCLONE_CONFIG_R2_SECRET_ACCESS_KEY
+        sync: false
