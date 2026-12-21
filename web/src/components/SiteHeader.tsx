@@ -9,6 +9,7 @@ const sections = [
   { href: "/occasion", label: "Occasion", match: (p: string) => p.startsWith("/occasion") },
   { href: "/cote", label: "Cote", match: (p: string) => p.startsWith("/cote") },
   { href: "/comparer", label: "Comparer", match: (p: string) => p.startsWith("/comparer") },
+  { href: "/about", label: "About", match: (p: string) => p.startsWith("/about") },
 ];
 
 export function SiteHeader() {
