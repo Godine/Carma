@@ -78,23 +78,52 @@ listings are added.
 
 ## Work in the code before the first deploy
 
-None of this has been done yet.
+Done (December 2026):
 
-1. Make migrations runnable in production. Today `npm run db:migrate` uses `tsx`, a development
-   dependency. Either move `tsx` into dependencies or compile the scripts, then run migrations as
-   Render's pre-deploy command, so a failed migration stops the deploy instead of breaking the site.
-2. Add a health endpoint that queries the database, for Render's health check and an uptime monitor.
-3. Write a `render.yaml` blueprint describing the service, database and cron job, so the setup is in
-   the repository and can be rebuilt, not clicked together by hand.
-4. Set the database URL and any keys in Render's dashboard as secrets. They never go in the
-   repository or the blueprint.
-5. Add security headers (a content security policy, HSTS) and keep the `noindex` setting until launch.
-6. Move the scraper from SQLite to PostgreSQL, in its own `market` schema, separate from the catalogue.
-   It must keep obeying robots.txt and its ten-second delay. Moteur.ma may treat a data-centre address
-   differently from a home connection; if it starts refusing requests, stop and ask rather than work
-   around it.
-7. Add a nightly `pg_dump` to R2, kept for 30 days. Test a restore into a scratch database once a
-   month: a backup that has never been restored is not a backup.
+1. Migrations run in production: `tsx` is a runtime dependency, and Render runs `npm run db:migrate`
+   as the pre-deploy command, so a failed migration stops the deploy instead of breaking the site.
+2. `GET /api/health` answers 200 when the database answers and 503 when it does not.
+3. `render.yaml` at the root of the repository describes the web service, the database and the
+   backup job. Secrets are marked `sync: false` and typed into the dashboard.
+4. Security headers in production (`web/next.config.ts`): a content security policy, HSTS without
+   subdomains until the domain is chosen, `noindex` on every response, and no `X-Powered-By`.
+5. The nightly backup: `ops/backup/backup.sh` dumps the database, checks that the dump can be read
+   back, and uploads it to R2. `ops/backup/restore-check.sh` restores the newest dump into an empty
+   database, prints its row counts, and fails if the dump is more than 36 hours old. It refuses a
+   database that already has tables, so it cannot overwrite production.
+
+Not done:
+
+6. Moving the scraper from SQLite to PostgreSQL. That code is on the `claude/phase0-collector`
+   branch, and the first deploy runs with sample data, so it does not block it. It needs its own
+   `market` schema, and seller identities stay out until the legal opinion.
+
+What was not tested here: the backup image itself. The scripts were run against PostgreSQL 16 with the
+same tools, but this environment's network blocks the image's package mirrors, so `docker build`
+could not finish. Render's builders are not limited this way, and the first nightly run will show
+whether it builds. The blueprint's field names and plan names (`basic-256mb`, `starter`) follow
+Render's documentation as known in December 2026; Render validates the file when it is applied and
+names any field it rejects.
+
+## First deploy, step by step
+
+1. Merge the work into `main`: the blueprint deploys from `main`.
+2. In Cloudflare, create an R2 bucket named `carma-db-backups`, add a lifecycle rule that deletes
+   objects after 30 days, and create an R2 API token limited to that bucket with read and write
+   rights.
+3. In Render, choose New, then Blueprint, and select the repository. When asked, enter the R2
+   endpoint and the token's two keys for the backup job.
+4. Once the deploy is green, load the sample data. The database refuses outside connections, so open
+   it briefly: add your own IP address to the database's access list, copy its external URL, run
+   `DATABASE_URL="<external URL>?sslmode=require" npm run db:seed` from `web/`, then remove your IP
+   again. Real imports later work the same way.
+5. Put the domain on Cloudflare, point it at the Render service, and add a Cloudflare Access policy
+   so only the team can open the site.
+6. Point a free uptime monitor at `/api/health`.
+7. The next morning, check that the backup job ran. Then run the restore check against an empty
+   local database:
+   `BACKUP_DEST=r2:carma-db-backups/db RESTORE_DATABASE_URL=<empty local database> ops/backup/restore-check.sh`
+   with the same `RCLONE_CONFIG_R2_*` variables set. Repeat it every month.
 
 ## Order of work
 

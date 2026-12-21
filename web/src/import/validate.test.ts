@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readCsv } from "./csv";
-import { MODEL_COLUMNS, OUTLET_COLUMNS, REVIEW_COLUMNS, RowErrors, validateModels, validateOutlets, validateReviews } from "./validate";
+import { OUTLET_COLUMNS, REVIEW_COLUMNS, RowErrors, validateModels, validateOutlets, validateReviews } from "./validate";
 
 const enc = (s: string) => new TextEncoder().encode(s);
 const TODAY = "2026-12-21";
