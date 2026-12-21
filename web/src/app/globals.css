@@ -203,3 +203,6 @@ h2 { font-size: 24px; font-weight: 700; letter-spacing: -0.01em; }
 .car-photo img { object-fit: cover; }
 .car-photo-credit { position: absolute; right: 6px; bottom: 4px; font-size: 10px; color: #fff; text-shadow: 0 0 3px rgba(0, 0, 0, 0.8); }
 .car-photo-note { position: absolute; left: 8px; top: 8px; font-size: 11px; font-weight: 700; background: rgba(255, 255, 255, 0.9); color: var(--ink-2); padding: 2px 8px; border-radius: 999px; }
+/* "contain": the whole car on the page background, made for cut-out photos. */
+.car-photo-contain { background: transparent; }
+.car-photo-contain img { object-fit: contain; }
