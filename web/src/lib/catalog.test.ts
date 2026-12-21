@@ -22,12 +22,16 @@ afterAll(() => close());
 describe("catalog on the database", () => {
   it("loads every sample model and outlet once", async () => {
     expect((await listModels(db)).map((m) => m.slug).sort())
-      .toEqual(["dacia-sandero", "hyundai-i20", "peugeot-208", "renault-clio"]);
+      .toEqual([
+        "dacia-duster", "dacia-logan", "dacia-sandero", "hyundai-accent", "hyundai-i20", "hyundai-tucson",
+        "kia-sportage", "peugeot-208", "peugeot-3008", "renault-clio", "skoda-octavia", "toyota-corolla",
+      ]);
     expect(await listOutlets(db)).toHaveLength(5);
   });
 
   it("computes the Carma scores from stored originals", async () => {
-    const scores = Object.fromEntries((await listModels(db)).map((m) => [m.slug, m.carmaScore]));
+    const all = Object.fromEntries((await listModels(db)).map((m) => [m.slug, m.carmaScore]));
+    const scores = Object.fromEntries(["dacia-sandero", "renault-clio", "peugeot-208", "hyundai-i20"].map((s) => [s, all[s]]));
     expect(scores).toEqual({ "dacia-sandero": 73, "renault-clio": 82, "peugeot-208": 80, "hyundai-i20": 74 });
   });
 
