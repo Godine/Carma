@@ -1,5 +1,13 @@
 # Production hosting plan
 
+## Now: Vercel for validation
+
+For validating the product with a small group, the site runs on Vercel (Frankfurt functions,
+`web/vercel.json`) with a Neon database in Frankfurt added through Vercel's Marketplace. Migrations
+run inside the production build; preview deployments skip them unless `MIGRATE_PREVIEWS=1`. There
+is no nightly backup in this phase: Neon's own restore window covers it. The Render setup below
+stays in the repository for when a long-term host is agreed.
+
 Status: proposal, December 2026. Prices come from web searches on 21 December 2026, mostly third-party
 summaries; confirm each one on the vendor's own price page before paying.
 

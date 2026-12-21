@@ -22,7 +22,15 @@ const MIGRATIONS = path.join(process.cwd(), "drizzle");
 
 export async function createDb(url = process.env.DATABASE_URL): Promise<{ db: Db; close: () => Promise<void>; migrate: () => Promise<void> }> {
   if (url && /^postgres(ql)?:\/\//.test(url)) {
-    const sql = postgres(url, { max: 5, onnotice: () => {} });
+    const sql = postgres(url, {
+      // On Vercel every function instance opens its own pool: keep it to one
+      // connection and let Neon's pooler share them.
+      max: process.env.VERCEL ? 1 : 5,
+      // Neon's pooled address (host contains "-pooler") runs PgBouncer in
+      // transaction mode, which cannot keep prepared statements.
+      prepare: !/-pooler\./.test(url),
+      onnotice: () => {},
+    });
     const db = drizzlePostgres(sql, { schema });
     return { db, close: () => sql.end(), migrate: () => migratePostgres(db, { migrationsFolder: MIGRATIONS }) };
   }
