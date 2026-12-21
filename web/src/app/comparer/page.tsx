@@ -91,7 +91,7 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
                     </div>
                   </div>
                   <p className={`${styles.verdict} ${first ? styles.verdictFirst : ""}`}>{lines[i]}</p>
-                  <span className={`btn ${first ? "btn-primary" : ""}`} aria-disabled="true" title="Bientôt">Demander une offre</span>
+                  <Link href={`/neuf/${m.slug}#offre`} className={`btn ${first ? "btn-primary" : ""}`}>Demander une offre</Link>
                 </article>
               );
             })}

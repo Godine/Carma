@@ -7,7 +7,10 @@ import {
 } from "@/lib/catalog";
 import { BackIcon, CheckIcon, PlusIcon } from "@/components/icons";
 import { ComparisonTables } from "@/components/ComparisonTables";
+import { LeadForm } from "@/components/LeadForm";
 import styles from "./model.module.css";
+
+const SEGMENT_PLURAL = { citadine: "citadines", berline: "berlines", suv: "SUV" } as const;
 
 type Params = { slug: string };
 
@@ -43,7 +46,7 @@ export default async function ModelPage({ params }: { params: Promise<Params> })
             <Link href="/" className="back" aria-label="Retour aux voitures neuves"><BackIcon /></Link>
             <h1>{fullName}</h1>
           </div>
-          <p className="crumbs">Voitures neuves › Citadines › <strong>{fullName}</strong></p>
+          <p className="crumbs">Voitures neuves › {SEGMENT_PLURAL[model.segment][0].toUpperCase() + SEGMENT_PLURAL[model.segment].slice(1)} › <strong>{fullName}</strong></p>
           <div className={`photo ${styles.heroPhoto}`}>Photo de la {model.name}, de profil, fond détouré</div>
           <ul className={styles.chips}>
             <li>{model.specs.engine}</li>
@@ -63,7 +66,7 @@ export default async function ModelPage({ params }: { params: Promise<Params> })
             <span className={styles.scoreValue}>{model.carmaScore ?? "–"}</span>
             <div>
               <p className={styles.scoreLabel}>Note Carma sur 100</p>
-              {rank && <p className={styles.muted}>{rank.rank === 1 ? "1re" : `${rank.rank}e`} des {rank.of} citadines comparées</p>}
+              {rank && <p className={styles.muted}>{rank.rank === 1 ? "1re" : `${rank.rank}e`} des {rank.of} {SEGMENT_PLURAL[model.segment]} comparées</p>}
             </div>
           </div>
           <div className={styles.critics}>
@@ -83,7 +86,7 @@ export default async function ModelPage({ params }: { params: Promise<Params> })
             </p>
           </div>
           <Link href={compareHref(compared.map((m) => m.slug))} className="btn btn-primary">Voir le comparatif complet</Link>
-          <span className="btn" aria-disabled="true" title="Bientôt">Demander une offre à un concessionnaire</span>
+          <a href="#offre" className="btn">Demander une offre à un concessionnaire</a>
         </aside>
       </section>
 
@@ -121,6 +124,15 @@ export default async function ModelPage({ params }: { params: Promise<Params> })
       </div>
 
       <ComparisonTables models={compared} focusSlug={model.slug} isSample={sample} />
+
+      <section id="offre" className="split" style={{ scrollMarginTop: 24 }}>
+        <div className="stack">
+          <h2>Recevoir une offre pour la {fullName}</h2>
+          <p className="lead">Un concessionnaire partenaire vous rappelle avec son meilleur prix, les délais et un essai. Gratuit et sans engagement.</p>
+        </div>
+        <LeadForm kind="offre_neuf" modelSlug={model.slug} title="Vos coordonnées" submit="Demander une offre"
+          consentText="J'accepte que Carma transmette ma demande et mes coordonnées à un concessionnaire de cette marque." />
+      </section>
     </>
   );
 }

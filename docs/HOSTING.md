@@ -8,6 +8,11 @@ run inside the production build; preview deployments skip them unless `MIGRATE_P
 is no nightly backup in this phase: Neon's own restore window covers it. The Render setup below
 stays in the repository for when a long-term host is agreed.
 
+Environment variables on Vercel: `DATABASE_URL` and `DATABASE_URL_UNPOOLED` (set by the Neon
+integration), `ADMIN_PASSWORD` (required: without it `/admin` and `/pro` answer 503 in production),
+and optionally `ANTHROPIC_API_KEY` for the Claude rewrite of social drafts. After a deploy that adds
+tables, run `npm run db:seed` once against Neon from `web/` to load the new sample rows.
+
 Status: proposal, December 2026. Prices come from web searches on 21 December 2026, mostly third-party
 summaries; confirm each one on the vendor's own price page before paying.
 
