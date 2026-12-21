@@ -128,9 +128,7 @@ export async function similarModels(slug: string, db?: Db): Promise<ScoredModel[
   return found ? found.peers.filter((p) => p.slug !== slug) : [];
 }
 
-export function formatMad(price: number | null): string {
-  return price === null ? "Prix à venir" : `${price.toLocaleString("fr-FR")} MAD`;
-}
+export { formatMad } from "./format";
 
 export function compareHref(slugs: string[]): string {
   return `/comparer?modeles=${slugs.map(encodeURIComponent).join(",")}`;

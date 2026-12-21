@@ -77,3 +77,83 @@ export const reviews = pgTable("reviews", {
   /** A real review must point to the published test and say when it appeared. */
   check("reviews_real_have_source", sql`${t.isSample} OR (${t.url} IS NOT NULL AND ${t.publishedOn} IS NOT NULL)`),
 ]);
+
+// ---------------------------------------------------------------------------
+// Used cars, leads and social posts.
+
+export const fuel = pgEnum("fuel", ["essence", "diesel", "hybride", "electrique"]);
+export const transmission = pgEnum("transmission", ["manuelle", "automatique"]);
+export const sellerType = pgEnum("seller_type", ["particulier", "professionnel"]);
+export const listingStatus = pgEnum("listing_status", ["pending", "published", "rejected", "sold"]);
+
+/** A used car for sale. `family` groups listings for the valuation, e.g. "renault-clio". */
+export const listings = pgTable("listings", {
+  id: serial("id").primaryKey(),
+  family: text("family").notNull(),
+  make: text("make").notNull(),
+  model: text("model").notNull(),
+  version: text("version"),
+  year: smallint("year").notNull(),
+  mileageKm: integer("mileage_km").notNull(),
+  fuel: fuel("fuel").notNull(),
+  transmission: transmission("transmission").notNull(),
+  city: text("city").notNull(),
+  priceMad: integer("price_mad").notNull(),
+  sellerType: sellerType("seller_type").notNull(),
+  /** Contact details of people who listed through Carma. Never shown on the site. */
+  sellerName: text("seller_name"),
+  sellerPhone: text("seller_phone"),
+  sellerEmail: text("seller_email"),
+  description: text("description"),
+  status: listingStatus("status").notNull().default("pending"),
+  postedAt: timestamp("posted_at", { withTimezone: true }).notNull().defaultNow(),
+  isSample: boolean("is_sample").notNull().default(false),
+}, (t) => [
+  index("listings_family_idx").on(t.family, t.status),
+  index("listings_posted_idx").on(t.postedAt),
+  check("listings_year_range", sql`${t.year} BETWEEN 1980 AND 2100`),
+  check("listings_mileage_non_negative", sql`${t.mileageKm} >= 0`),
+  check("listings_price_positive", sql`${t.priceMad} > 0`),
+]);
+
+export const leadKind = pgEnum("lead_kind", ["offre_neuf", "contact_annonce"]);
+export const leadStatus = pgEnum("lead_status", ["nouveau", "contacte", "clos"]);
+
+/** A buyer asking for a dealer offer on a new car, or contacting a seller. */
+export const leads = pgTable("leads", {
+  id: serial("id").primaryKey(),
+  kind: leadKind("kind").notNull(),
+  modelSlug: text("model_slug").references(() => models.slug, { onDelete: "set null", onUpdate: "cascade" }),
+  listingId: integer("listing_id").references(() => listings.id, { onDelete: "set null" }),
+  name: text("name").notNull(),
+  phone: text("phone").notNull(),
+  email: text("email"),
+  city: text("city"),
+  message: text("message"),
+  /** When the person ticked the consent box. A lead without consent is never stored. */
+  consentAt: timestamp("consent_at", { withTimezone: true }).notNull(),
+  status: leadStatus("status").notNull().default("nouveau"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  isSample: boolean("is_sample").notNull().default(false),
+}, (t) => [index("leads_created_idx").on(t.createdAt)]);
+
+export const socialPlatform = pgEnum("social_platform", ["instagram", "facebook", "tiktok"]);
+export const postStatus = pgEnum("post_status", ["brouillon", "approuve", "rejete", "publie"]);
+
+/** A social media post drafted from Carma's data. Nothing is published without approval. */
+export const socialPosts = pgTable("social_posts", {
+  id: serial("id").primaryKey(),
+  kind: text("kind").notNull(),
+  platform: socialPlatform("platform").notNull(),
+  title: text("title").notNull(),
+  body: text("body").notNull(),
+  hashtags: text("hashtags").array().notNull().default(sql`'{}'::text[]`),
+  /** Link the post points to, on the site. */
+  link: text("link"),
+  /** "modele" (fixed wording) or the AI model that wrote it. */
+  generator: text("generator").notNull(),
+  status: postStatus("status").notNull().default("brouillon"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  decidedAt: timestamp("decided_at", { withTimezone: true }),
+  isSample: boolean("is_sample").notNull().default(false),
+}, (t) => [index("social_posts_status_idx").on(t.status, t.createdAt)]);

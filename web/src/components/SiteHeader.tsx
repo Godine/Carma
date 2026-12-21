@@ -6,6 +6,8 @@ import { usePathname } from "next/navigation";
 
 const sections = [
   { href: "/", label: "Neuf", match: (p: string) => p === "/" || p.startsWith("/neuf") },
+  { href: "/occasion", label: "Occasion", match: (p: string) => p.startsWith("/occasion") },
+  { href: "/cote", label: "Cote", match: (p: string) => p.startsWith("/cote") },
   { href: "/comparer", label: "Comparer", match: (p: string) => p.startsWith("/comparer") },
 ];
 
@@ -23,11 +25,10 @@ export function SiteHeader() {
             {s.label}
           </Link>
         ))}
-        <span className="pill" aria-disabled="true" title="Bientôt">Occasion</span>
       </nav>
       <div className="header-actions">
         <span className="pill pill-outline" aria-disabled="true" title="Bientôt">Connexion</span>
-        <span className="pill" aria-disabled="true" title="Bientôt">Vendre ma voiture</span>
+        <Link href="/vendre" className="pill pill-accent" aria-current={path.startsWith("/vendre") ? "page" : undefined}>Vendre ma voiture</Link>
       </div>
     </header>
   );
