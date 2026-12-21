@@ -5,6 +5,7 @@ import { bestIndexes, ranks } from "@/lib/scores";
 import { BackIcon, CloseIcon, PlusIcon } from "@/components/icons";
 import { ComparisonTables } from "@/components/ComparisonTables";
 import styles from "./compare.module.css";
+import { CarPhoto } from "@/components/CarPhoto";
 
 export const metadata: Metadata = { title: "Comparer" };
 
@@ -82,7 +83,7 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
                         aria-label={`Retirer la ${m.name} du comparatif`}><CloseIcon /></Link>
                     )}
                   </div>
-                  <div className="photo" style={{ aspectRatio: "16 / 9" }}>Photo {m.name}, détourée</div>
+                  <CarPhoto slug={m.slug} label={`${m.make} ${m.name}`} sizes="(max-width: 640px) 100vw, 320px" />
                   <div className={styles.figures}>
                     <div><p className={styles.small}>Prix catalogue</p><p className={styles.price}>{formatMad(m.specs.priceMad)}</p></div>
                     <div className={styles.right}>

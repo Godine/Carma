@@ -8,6 +8,7 @@ import { LeadForm } from "@/components/LeadForm";
 import { ListingCard } from "@/components/ListingCard";
 import { formatMad } from "@/lib/catalog";
 import { getListing } from "@/lib/market";
+import { CarPhoto } from "@/components/CarPhoto";
 
 export const dynamic = "force-dynamic";
 
@@ -35,7 +36,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
 
       <div className="split">
         <div className="stack">
-          <div className="photo" style={{ aspectRatio: "16 / 9" }}>{l.make} {l.model}</div>
+          <CarPhoto slug={l.family} label={`${l.make} ${l.model}`} sizes="(max-width: 900px) 100vw, 860px" priority modelOnly />
           <section className="panel">
             <div className="row" style={{ justifyContent: "space-between" }}>
               <span className="big-number">{formatMad(l.priceMad)}</span>
