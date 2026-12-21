@@ -83,6 +83,21 @@ describe("used-car market on the database", () => {
   });
 });
 
+describe("an empty market", () => {
+  it("searches, values and trends without any listing", async () => {
+    const h = await createDb("memory://");
+    try {
+      await h.migrate();
+      expect(await searchListings({}, h.db)).toEqual({ items: [], total: 0, page: 1, pages: 1 });
+      expect((await searchListings({ dealsOnly: true, sort: "affaire" }, h.db)).items).toEqual([]);
+      expect(await listFamilies(h.db)).toEqual([]);
+      expect(await getListing(1, h.db)).toBeNull();
+    } finally {
+      await h.close();
+    }
+  }, 30_000);
+});
+
 describe("social drafts", () => {
   it("seeds drafts for every kind and platform, all waiting for approval", async () => {
     const posts = await listPosts(undefined, db);
