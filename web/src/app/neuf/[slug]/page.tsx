@@ -9,6 +9,7 @@ import { BackIcon, CheckIcon, PlusIcon } from "@/components/icons";
 import { ComparisonTables } from "@/components/ComparisonTables";
 import { LeadForm } from "@/components/LeadForm";
 import styles from "./model.module.css";
+import { CarPhoto } from "@/components/CarPhoto";
 
 const SEGMENT_PLURAL = { citadine: "citadines", berline: "berlines", suv: "SUV" } as const;
 
@@ -41,22 +42,23 @@ export default async function ModelPage({ params }: { params: Promise<Params> })
   return (
     <>
       <section className={styles.hero}>
-        <div className={styles.heroMain}>
+        <div className={styles.heroHead}>
           <div className="title-row">
             <Link href="/" className="back" aria-label="Retour aux voitures neuves"><BackIcon /></Link>
             <h1>{fullName}</h1>
           </div>
           <p className="crumbs">Voitures neuves › {SEGMENT_PLURAL[model.segment][0].toUpperCase() + SEGMENT_PLURAL[model.segment].slice(1)} › <strong>{fullName}</strong></p>
-          <div className={`photo ${styles.heroPhoto}`}>Photo de la {model.name}, de profil, fond détouré</div>
-          <ul className={styles.chips}>
-            <li>{model.specs.engine}</li>
-            <li>Boîte {model.specs.gearbox.toLowerCase()}</li>
-            <li>Coffre {model.specs.bootLitres} L</li>
-            {model.specs.euroNcapStars !== null && <li>Euro NCAP {model.specs.euroNcapStars} étoiles</li>}
-          </ul>
         </div>
+        {/* Full width: the summary card floats over its right end, as frosted glass. */}
+        <CarPhoto slug={model.slug} label={fullName} ratio="16 / 7" fit="contain" className={styles.heroPhoto} sizes="(max-width: 900px) 100vw, 1260px" priority />
+        <ul className={styles.chips}>
+          <li>{model.specs.engine}</li>
+          <li>Boîte {model.specs.gearbox.toLowerCase()}</li>
+          <li>Coffre {model.specs.bootLitres} L</li>
+          {model.specs.euroNcapStars !== null && <li>Euro NCAP {model.specs.euroNcapStars} étoiles</li>}
+        </ul>
 
-        <aside className={`panel floating ${styles.summary}`} aria-label="Résumé">
+        <aside className={`panel ${styles.summary}`} aria-label="Résumé">
           <div>
             <p className={styles.summaryName}>{fullName}</p>
             <p className={styles.muted}>{model.version}</p>
@@ -96,7 +98,7 @@ export default async function ModelPage({ params }: { params: Promise<Params> })
           <div className={styles.similarGrid}>
             {similar.map((m) => (
               <Link key={m.slug} href={`/neuf/${m.slug}`} className={styles.similarCard}>
-                <div className="photo" style={{ aspectRatio: "16 / 9" }}>{m.name}</div>
+                <CarPhoto slug={m.slug} label={`${m.make} ${m.name}`} sizes="(max-width: 640px) 100vw, 260px" />
                 <span className={styles.similarName}>{m.make} {m.name}</span>
                 <span className={styles.muted}>Note <strong>{m.carmaScore ?? "–"}</strong> · {formatMad(m.specs.priceMad)}</span>
               </Link>

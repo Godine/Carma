@@ -13,7 +13,8 @@
     "db:migrate": "tsx src/db/migrate.ts",
     "db:seed": "tsx src/db/seed.ts",
     "db:import": "tsx src/import/cli.ts",
-    "db:clear-sample": "tsx src/db/clear-sample.ts"
+    "db:clear-sample": "tsx src/db/clear-sample.ts",
+    "photos": "tsx scripts/photos.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.23.0",
@@ -35,6 +36,7 @@
     "drizzle-kit": "^0.31.11",
     "eslint": "^9",
     "eslint-config-next": "15.5.31",
+    "sharp": "^0.35.6",
     "typescript": "^5",
     "vitest": "^3.2.7"
   },

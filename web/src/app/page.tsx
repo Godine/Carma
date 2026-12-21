@@ -3,6 +3,7 @@ import { ListingCard } from "@/components/ListingCard";
 import { compareHref, formatMad, isSampleData, listModels, type ScoredModel } from "@/lib/catalog";
 import { listFamilies, searchListings } from "@/lib/market";
 import styles from "./home.module.css";
+import { CarPhoto } from "@/components/CarPhoto";
 
 export const dynamic = "force-dynamic";
 
@@ -71,7 +72,7 @@ export default async function Home() {
                 {list.map((m) => (
                   <li key={m.slug}>
                     <Link href={`/neuf/${m.slug}`} className={styles.card}>
-                      <div className="photo" style={{ aspectRatio: "16 / 9" }}>{m.make} {m.name}</div>
+                      <CarPhoto slug={m.slug} label={`${m.make} ${m.name}`} sizes="(max-width: 640px) 100vw, 300px" />
                       <span className={styles.name}>{m.make} {m.name}</span>
                       <span className={styles.meta}>Note Carma <strong>{m.carmaScore ?? "–"}</strong> · {formatMad(m.specs.priceMad)}</span>
                     </Link>
