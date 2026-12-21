@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { cache } from "react";
 import {
-  compareHref, formatMad, getModel, isSampleData, listModels, segmentRank, similarModels,
+  compareHref, formatMad, getModel, isSampleData, segmentRank, similarModels,
 } from "@/lib/catalog";
 import { BackIcon, CheckIcon, PlusIcon } from "@/components/icons";
 import { ComparisonTables } from "@/components/ComparisonTables";
@@ -10,22 +11,23 @@ import styles from "./model.module.css";
 
 type Params = { slug: string };
 
-export function generateStaticParams(): Params[] {
-  return listModels().map((m) => ({ slug: m.slug }));
-}
+// Rendered per request from the database; the build needs no database.
+export const dynamic = "force-dynamic";
+
+// generateMetadata and the page share one lookup per request.
+const loadModel = cache((slug: string) => getModel(slug));
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
-  const model = getModel((await params).slug);
+  const model = await loadModel((await params).slug);
   return { title: model ? `${model.make} ${model.name} : avis des critiques` : "Modèle introuvable" };
 }
 
 export default async function ModelPage({ params }: { params: Promise<Params> }) {
   const { slug } = await params;
-  const model = getModel(slug);
+  const model = await loadModel(slug);
   if (!model) notFound();
 
-  const rank = segmentRank(slug);
-  const similar = similarModels(slug);
+  const [rank, similar, sample] = await Promise.all([segmentRank(slug), similarModels(slug), isSampleData()]);
   const compared = [model, ...similar].slice(0, 4);
   const fullName = `${model.make} ${model.name}`;
   const average = (outletId: string) => {
@@ -118,7 +120,7 @@ export default async function ModelPage({ params }: { params: Promise<Params> })
         </section>
       </div>
 
-      <ComparisonTables models={compared} focusSlug={model.slug} isSample={isSampleData} />
+      <ComparisonTables models={compared} focusSlug={model.slug} isSample={sample} />
     </>
   );
 }

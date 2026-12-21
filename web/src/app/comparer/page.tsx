@@ -42,8 +42,9 @@ function verdicts(models: ScoredModel[]): string[] {
 export default async function ComparePage({ searchParams }: { searchParams: Promise<{ modeles?: string | string[] }> }) {
   const raw = (await searchParams).modeles;
   const asked = (Array.isArray(raw) ? raw.join(",") : raw ?? "").split(",").map((s) => s.trim()).filter(Boolean);
-  const fallback = listModels().filter((m) => m.segment === "citadine").map((m) => m.slug);
-  const models = getModels(asked.length ? asked : fallback).slice(0, MAX_MODELS);
+  const fallback = asked.length ? [] : (await listModels()).filter((m) => m.segment === "citadine").map((m) => m.slug);
+  const [found, sample] = await Promise.all([getModels(asked.length ? asked : fallback), isSampleData()]);
+  const models = found.slice(0, MAX_MODELS);
   const r = ranks(models.map((m) => m.carmaScore));
   const lines = verdicts(models);
   const slugs = models.map((m) => m.slug);
@@ -99,7 +100,7 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
             )}
           </section>
 
-          <ComparisonTables models={models} isSample={isSampleData} />
+          <ComparisonTables models={models} isSample={sample} />
         </>
       )}
     </>

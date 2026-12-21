@@ -9,8 +9,6 @@
  */
 import type { CarModel, Outlet, Review } from "@/lib/types";
 
-export const IS_SAMPLE_DATA = true;
-
 export const outlets: Outlet[] = [
   { id: "mag-a", name: "Magazine A", country: "Royaume-Uni", scaleMax: 10, scaleLabel: "sur 10" },
   { id: "mag-b", name: "Magazine B", country: "Royaume-Uni", scaleMax: 5, scaleLabel: "étoiles sur 5" },
