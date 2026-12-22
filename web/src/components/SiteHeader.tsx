@@ -17,8 +17,8 @@ export function SiteHeader() {
   return (
     <header className="site-header">
       <Link href="/" className="logo" aria-label="Carma, accueil">
-        {/* Vector logo traced from the approved artwork; 1584 × 422 viewBox. */}
-        <Image src="/carma-logo.svg" alt="Carma" width={150} height={40} priority unoptimized />
+        {/* Vector logo traced from the approved artwork; 3391 × 472 viewBox. */}
+        <Image src="/carma-logo.svg" alt="Carma" width={180} height={25} priority unoptimized />
       </Link>
       <nav className="nav" aria-label="Principal">
         {sections.map((s) => (
