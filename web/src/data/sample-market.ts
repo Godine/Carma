@@ -37,7 +37,7 @@ const CITY_WEIGHTS = [30, 14, 11, 10, 8, 7, 5, 5, 5, 5];
 export interface SampleListing {
   family: string; make: string; model: string; version: string;
   year: number; mileageKm: number;
-  fuel: "essence" | "diesel" | "hybride" | "electrique";
+  fuel: "essence" | "diesel" | "hybride" | "hybride_rechargeable" | "electrique";
   transmission: "manuelle" | "automatique";
   city: string; priceMad: number; sellerType: "particulier" | "professionnel";
   description: string; status: "published" | "pending"; postedAt: Date;
@@ -60,7 +60,9 @@ export function generateListings(now: Date, perModel = 50, seed = 20261221): Sam
   const r = rng(seed);
   const out: SampleListing[] = [];
   const thisYear = now.getUTCFullYear();
-  for (const m of models) {
+  // Plug-in hybrids are generated separately below, so adding them leaves the
+  // other models' listings exactly as they were.
+  for (const m of models.filter((x) => x.specs.fuel !== "hybride_rechargeable")) {
     const newPrice = m.specs.priceMad ?? 200000;
     const hybrid = /hybride/i.test(m.specs.engine);
     for (let i = 0; i < perModel; i++) {
@@ -89,6 +91,29 @@ export function generateListings(now: Date, perModel = 50, seed = 20261221): Sam
         // A few recent ones wait for moderation, as if just submitted.
         status: daysAgo < 3 && r.next() < 0.5 ? "pending" : "published",
         postedAt,
+      });
+    }
+  }
+
+  // The Chinese plug-in hybrids arrived recently: a few young cars each, fewer
+  // than the 12 comparables a cote needs, as on the real market.
+  const rp = rng(seed + 1);
+  for (const m of models.filter((x) => x.specs.fuel === "hybride_rechargeable")) {
+    const newPrice = m.specs.priceMad ?? 300000;
+    for (let i = 0; i < 6; i++) {
+      const age = Math.min(2, Math.floor(rp.next() * 3));
+      const mileageKm = Math.max(1000, Math.round((age * 15000 + rp.next() * 10000) / 1000) * 1000);
+      const daysAgo = Math.floor(rp.next() * 90);
+      const price = newPrice * Math.exp(-0.12 * age) * (1 - 0.011 * (mileageKm / 10000)) * Math.exp(rp.normal() * 0.05);
+      out.push({
+        family: m.slug, make: m.make, model: m.name, version: m.version,
+        year: thisYear - age, mileageKm, fuel: "hybride_rechargeable", transmission: "automatique",
+        city: rp.pick(CITIES, CITY_WEIGHTS),
+        priceMad: Math.round(price / 500) * 500,
+        sellerType: rp.next() < 0.5 ? "professionnel" : "particulier",
+        description: rp.pick(DESCRIPTIONS),
+        status: "published",
+        postedAt: new Date(now.getTime() - daysAgo * 86400000 - Math.floor(rp.next() * 86400000)),
       });
     }
   }

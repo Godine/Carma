@@ -82,11 +82,12 @@ describe("on the sample market", () => {
 
   it("is the same on every run", () => {
     expect(generateListings(now)).toEqual(listings);
-    expect(listings).toHaveLength(12 * 50);
+    expect(listings).toHaveLength(12 * 50 + 4 * 6);
   });
 
   it("shows the market's upward drift in the index", () => {
-    const families = [...new Set(listings.map((l) => l.family))];
+    const families = [...new Set(listings.map((l) => l.family))]
+      .filter((f) => listings.filter((l) => l.family === f).length >= MIN_COMPARABLES);
     const byModel = families.map((f) => {
       const points = listings.filter((l) => l.family === f);
       return { fit: fitModel(points, 2026)!, points };

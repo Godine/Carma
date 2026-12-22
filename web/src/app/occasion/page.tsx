@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ListingCard } from "@/components/ListingCard";
 import { isSampleData } from "@/lib/catalog";
+import { fuelLabel } from "@/lib/format";
 import { FUELS, readEnum, readInt, readStr, TRANSMISSIONS } from "@/lib/forms";
 import { listCities, listFamilies, searchListings, type SearchFilters } from "@/lib/market";
 
@@ -19,7 +20,7 @@ export default async function Occasion({ searchParams }: { searchParams: Promise
   const sp = await searchParams;
   const thisYear = new Date().getUTCFullYear();
   const f: SearchFilters = {
-    family: readStr(sp.modele), city: readStr(sp.ville),
+    family: readStr(sp.modele), make: readStr(sp.marque), city: readStr(sp.ville),
     priceMax: readInt(sp.prixMax, 1, 10_000_000), yearMin: readInt(sp.anneeMin, 1980, thisYear), kmMax: readInt(sp.kmMax, 0, 2_000_000),
     transmission: readEnum(sp.boite, TRANSMISSIONS), fuel: readEnum(sp.carburant, FUELS),
     dealsOnly: sp.affaires === "1", sort: readEnum(sp.tri, SORTS), page: readInt(sp.page, 1, 10_000),
@@ -48,6 +49,11 @@ export default async function Occasion({ searchParams }: { searchParams: Promise
               <option value="">Tous</option>
               {families.map((m) => <option key={m.family} value={m.family}>{m.make} {m.model} ({m.listings})</option>)}
             </select></div>
+          <div className="field"><label htmlFor="marque">Marque</label>
+            <select id="marque" name="marque" defaultValue={f.make ?? ""}>
+              <option value="">Toutes</option>
+              {[...new Set(families.map((m) => m.make))].map((mk) => <option key={mk}>{mk}</option>)}
+            </select></div>
           <div className="field"><label htmlFor="prixMax">Prix max (MAD)</label>
             <input id="prixMax" name="prixMax" inputMode="numeric" defaultValue={f.priceMax ?? ""} placeholder="150000" /></div>
           <div className="field"><label htmlFor="anneeMin">Année min</label>
@@ -65,7 +71,7 @@ export default async function Occasion({ searchParams }: { searchParams: Promise
             </select></div>
           <div className="field"><label htmlFor="carburant">Carburant</label>
             <select id="carburant" name="carburant" defaultValue={f.fuel ?? ""}>
-              <option value="">Tous</option>{FUELS.map((x) => <option key={x} value={x}>{x[0].toUpperCase() + x.slice(1)}</option>)}
+              <option value="">Tous</option>{FUELS.map((x) => <option key={x} value={x}>{fuelLabel(x)}</option>)}
             </select></div>
           <div className="field"><label htmlFor="tri">Trier par</label>
             <select id="tri" name="tri" defaultValue={f.sort ?? "recent"}>

@@ -31,6 +31,7 @@ const toModel = (m: ModelRow): CarModel => ({
   slug: m.slug, make: m.make, name: m.name, version: m.version, segment: m.segment,
   specs: {
     engine: m.engine, powerHp: m.powerHp, gearbox: m.gearbox, bootLitres: m.bootLitres,
+    fuel: m.fuel, electricRangeKm: m.electricRangeKm,
     euroNcapStars: m.euroNcapStars, euroNcapYear: m.euroNcapYear, priceMad: m.priceMad, warranty: m.warranty,
   },
   pros: m.pros, cons: m.cons,

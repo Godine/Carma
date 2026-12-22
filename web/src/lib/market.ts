@@ -7,6 +7,7 @@
 import { and, asc, count, desc, eq, gte, inArray, lte, sql, type SQL } from "drizzle-orm";
 import { getDb, type Db } from "@/db/client";
 import * as t from "@/db/schema";
+import type { FUELS } from "./forms";
 import {
   dealRating, fitModel, marketIndex, medianByYear, predict,
   type DealRating, type Estimate, type Fit, type MarketPoint,
@@ -59,13 +60,15 @@ function rate(l: PublicListing, fits: Map<string, { fit: Fit }>): RatedListing {
 }
 
 export interface SearchFilters {
+  /** Brand, as written in listings ("Dacia"). */
+  make?: string;
   family?: string;
   priceMax?: number;
   yearMin?: number;
   kmMax?: number;
   city?: string;
   transmission?: "manuelle" | "automatique";
-  fuel?: "essence" | "diesel" | "hybride" | "electrique";
+  fuel?: (typeof FUELS)[number];
   dealsOnly?: boolean;
   sort?: "recent" | "prix-asc" | "prix-desc" | "affaire";
   page?: number;
@@ -77,6 +80,7 @@ export async function searchListings(f: SearchFilters, db?: Db): Promise<{ items
   db ??= await getDb();
   const where: SQL[] = [eq(t.listings.status, "published")];
   if (f.family) where.push(eq(t.listings.family, f.family));
+  if (f.make) where.push(eq(t.listings.make, f.make));
   if (f.priceMax) where.push(lte(t.listings.priceMad, f.priceMax));
   if (f.yearMin) where.push(gte(t.listings.year, f.yearMin));
   if (f.kmMax) where.push(lte(t.listings.mileageKm, f.kmMax));
@@ -132,6 +136,13 @@ export async function listFamilies(db?: Db): Promise<Family[]> {
     .from(t.listings).where(eq(t.listings.status, "published"))
     .groupBy(t.listings.family, t.listings.make, t.listings.model)
     .orderBy(asc(t.listings.make), asc(t.listings.model));
+}
+
+/** Published listings per city, most first. */
+export async function listCityCounts(db?: Db): Promise<{ city: string; listings: number }[]> {
+  db ??= await getDb();
+  return db.select({ city: t.listings.city, listings: count() }).from(t.listings)
+    .where(eq(t.listings.status, "published")).groupBy(t.listings.city).orderBy(desc(count()), asc(t.listings.city));
 }
 
 export async function listCities(db?: Db): Promise<string[]> {

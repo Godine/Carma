@@ -25,8 +25,11 @@ afterAll(() => close());
 describe("used-car market on the database", () => {
   it("lists every model that has published listings", async () => {
     const fams = await listFamilies(db);
-    expect(fams).toHaveLength(12);
-    expect(fams.every((f) => f.listings > 30)).toBe(true);
+    expect(fams).toHaveLength(16);
+    // The plug-in hybrids are recent: a few listings each, too few for a cote.
+    const recent = new Set(["byd-seal-u-dmi", "chery-tiggo-7-csh", "jaecoo-7-shs", "mg-hs-phev"]);
+    expect(fams.filter((f) => !recent.has(f.family)).every((f) => f.listings > 30)).toBe(true);
+    expect(fams.filter((f) => recent.has(f.family)).every((f) => f.listings > 0 && f.listings < 12)).toBe(true);
   });
 
   it("filters, pages and rates listings without exposing seller contacts", async () => {

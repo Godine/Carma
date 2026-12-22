@@ -1,3 +1,4 @@
+import { fuelLabel } from "@/lib/format";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -46,7 +47,7 @@ export default async function ListingPage({ params }: { params: Promise<{ id: st
               <div><dt>Année</dt><dd>{l.year}</dd></div>
               <div><dt>Kilométrage</dt><dd>{l.mileageKm.toLocaleString("fr-FR")} km</dd></div>
               <div><dt>Boîte</dt><dd>{l.transmission}</dd></div>
-              <div><dt>Carburant</dt><dd>{l.fuel}</dd></div>
+              <div><dt>Carburant</dt><dd>{fuelLabel(l.fuel)}</dd></div>
               <div><dt>Ville</dt><dd>{l.city}</dd></div>
               <div><dt>Vendeur</dt><dd>{l.sellerType === "professionnel" ? "Professionnel" : "Particulier"}</dd></div>
             </dl>

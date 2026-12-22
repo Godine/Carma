@@ -57,7 +57,7 @@ export function SellForm({ models, cities, initial }: {
         <Field name="fuel" label="Carburant" error={errors?.fuel}>
           <select {...ctl("fuel", errors)} defaultValue={v.fuel ?? "diesel"}>
             <option value="diesel">Diesel</option><option value="essence">Essence</option>
-            <option value="hybride">Hybride</option><option value="electrique">Électrique</option>
+            <option value="hybride">Hybride</option><option value="hybride_rechargeable">Hybride rechargeable</option><option value="electrique">Électrique</option>
           </select>
         </Field>
         <Field name="city" label="Ville" error={errors?.city}>
