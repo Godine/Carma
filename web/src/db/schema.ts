@@ -4,6 +4,7 @@ import {
 } from "drizzle-orm/pg-core";
 
 export const segment = pgEnum("segment", ["citadine", "berline", "suv"]);
+export const fuel = pgEnum("fuel", ["essence", "diesel", "hybride", "hybride_rechargeable", "electrique"]);
 
 /** One run of the CSV import: who can trace a row back to the file it came from. */
 export const imports = pgTable("imports", {
@@ -41,6 +42,9 @@ export const models = pgTable("models", {
   powerHp: smallint("power_hp").notNull(),
   gearbox: text("gearbox").notNull(),
   bootLitres: smallint("boot_litres").notNull(),
+  fuel: fuel("fuel").notNull().default("essence"),
+  /** Electric range (WLTP) of a plug-in hybrid or electric car, in km. */
+  electricRangeKm: smallint("electric_range_km"),
   euroNcapStars: smallint("euro_ncap_stars"),
   euroNcapYear: smallint("euro_ncap_year"),
   /** Catalogue price in MAD; null until checked against a Moroccan source. */
@@ -81,7 +85,6 @@ export const reviews = pgTable("reviews", {
 // ---------------------------------------------------------------------------
 // Used cars, leads and social posts.
 
-export const fuel = pgEnum("fuel", ["essence", "diesel", "hybride", "electrique"]);
 export const transmission = pgEnum("transmission", ["manuelle", "automatique"]);
 export const sellerType = pgEnum("seller_type", ["particulier", "professionnel"]);
 export const listingStatus = pgEnum("listing_status", ["pending", "published", "rejected", "sold"]);

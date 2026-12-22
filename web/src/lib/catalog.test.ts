@@ -23,8 +23,9 @@ describe("catalog on the database", () => {
   it("loads every sample model and outlet once", async () => {
     expect((await listModels(db)).map((m) => m.slug).sort())
       .toEqual([
-        "dacia-duster", "dacia-logan", "dacia-sandero", "hyundai-accent", "hyundai-i20", "hyundai-tucson",
-        "kia-sportage", "peugeot-208", "peugeot-3008", "renault-clio", "skoda-octavia", "toyota-corolla",
+        "byd-seal-u-dmi", "chery-tiggo-7-csh", "dacia-duster", "dacia-logan", "dacia-sandero", "hyundai-accent",
+        "hyundai-i20", "hyundai-tucson", "jaecoo-7-shs", "kia-sportage", "mg-hs-phev", "peugeot-208", "peugeot-3008",
+        "renault-clio", "skoda-octavia", "toyota-corolla",
       ]);
     expect(await listOutlets(db)).toHaveLength(5);
   });

@@ -20,11 +20,16 @@ export interface Review {
   publishedOn: string | null;
 }
 
+export type Fuel = "essence" | "diesel" | "hybride" | "hybride_rechargeable" | "electrique";
+
 export interface Specs {
   engine: string;
   powerHp: number;
   gearbox: string;
   bootLitres: number;
+  fuel: Fuel;
+  /** Electric range (WLTP) of a plug-in hybrid or electric car, in km. */
+  electricRangeKm: number | null;
   euroNcapStars: number | null;
   euroNcapYear: number | null;
   /** Catalogue price in Morocco, MAD. Null until checked. */

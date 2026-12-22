@@ -82,7 +82,7 @@ export function parseLead(f: FormData): Parsed<LeadInput> | { ok: false; bot: tr
   return r.done(value);
 }
 
-export const FUELS = ["essence", "diesel", "hybride", "electrique"] as const;
+export const FUELS = ["essence", "diesel", "hybride", "hybride_rechargeable", "electrique"] as const;
 export const TRANSMISSIONS = ["manuelle", "automatique"] as const;
 
 export interface ListingInput {

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const sections = [
-  { href: "/", label: "Neuf", match: (p: string) => p === "/" || p.startsWith("/neuf") },
+  { href: "/neuf", label: "Neuf", match: (p: string) => p.startsWith("/neuf") },
   { href: "/occasion", label: "Occasion", match: (p: string) => p.startsWith("/occasion") },
   { href: "/cote", label: "Cote", match: (p: string) => p.startsWith("/cote") },
   { href: "/comparer", label: "Comparer", match: (p: string) => p.startsWith("/comparer") },

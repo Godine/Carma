@@ -36,6 +36,13 @@
       "when": 1797870593274,
       "tag": "0004_platform",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797931154981,
+      "tag": "0005_model_energy",
+      "breakpoints": true
     }
   ]
 }
