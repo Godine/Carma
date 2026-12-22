@@ -1,6 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { carPhotos } from "@/data/car-photos";
+import { models } from "@/data/sample";
 import styles from "./about.module.css";
+
+/** Link to a Creative Commons licence from its short name ("CC BY-SA 3.0 de"). */
+function licenseUrl(name: string): string | null {
+  const m = /^CC (BY(?:-SA)?) (\d\.\d)(?: (\w\w))?$/.exec(name.trim());
+  if (!m) return null;
+  return `https://creativecommons.org/licenses/${m[1].toLowerCase()}/${m[2]}/${m[3] ? `${m[3]}/` : ""}`;
+}
 
 export const metadata: Metadata = { title: "À propos de Carma" };
 
@@ -87,6 +96,7 @@ const roadmap = [
 ];
 
 export default function About() {
+  const credited = models.filter((m) => carPhotos[m.slug]?.source);
   return (
     <>
       <section className={styles.intro}>
@@ -135,6 +145,27 @@ export default function About() {
           ))}
         </ul>
       </section>
+
+      {credited.length > 0 && (
+        <section className="panel" aria-labelledby="credits">
+          <h2 id="credits">Crédits photos</h2>
+          <p className="small muted">
+            Photos issues de Wikimedia Commons, recadrées par la mise en page, réduites et converties pour le web.
+          </p>
+          <ul className={styles.credits}>
+            {credited.map((m) => {
+              const p = carPhotos[m.slug];
+              const lic = p.license ? licenseUrl(p.license) : null;
+              return (
+                <li key={m.slug} className="small">
+                  <a href={p.source} rel="noopener">{m.make} {m.name}</a> : photo de {p.author}, sous licence{" "}
+                  {lic ? <a href={lic} rel="noopener license">{p.license}</a> : p.license}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
     </>
   );
 }

@@ -4,7 +4,8 @@
  *   npm run photos -- <folder>
  *
  * The folder holds one photo per model, named by its slug (renault-clio.jpg,
- * kia-sportage.png...), and optionally credits.json: {"renault-clio": "Photo : Renault Group"}.
+ * kia-sportage.png...), and optionally credits.json: {"renault-clio": "Photo : Renault Group"}, or
+ * {"renault-clio": {"credit": "...", "source": "https://...", "author": "...", "license": "CC BY-SA 4.0"}}.
  * Each photo is resized to 1600 px wide, converted to WebP without its
  * metadata, saved to public/cars/, and listed in src/data/car-photos.ts.
  * Photos already listed are kept unless replaced.
@@ -22,7 +23,8 @@ async function main() {
   }
   const known = new Set(models.map((m) => m.slug));
   const creditsFile = path.join(dir, "credits.json");
-  const credits: Record<string, string> = fs.existsSync(creditsFile) ? JSON.parse(fs.readFileSync(creditsFile, "utf8")) : {};
+  type Credit = string | Pick<CarPhotoInfo, "credit" | "source" | "author" | "license">;
+  const credits: Record<string, Credit> = fs.existsSync(creditsFile) ? JSON.parse(fs.readFileSync(creditsFile, "utf8")) : {};
   const out = path.join(process.cwd(), "public", "cars");
   fs.mkdirSync(out, { recursive: true });
 
@@ -37,10 +39,11 @@ async function main() {
     const info = await sharp(path.join(dir, file)).rotate()
       .resize({ width: 1600, withoutEnlargement: true })
       .webp({ quality: 80 }).toFile(target);
-    manifest[slug] = {
-      src: `/cars/${slug}.webp`, width: info.width, height: info.height,
-      credit: credits[slug] ?? manifest[slug]?.credit ?? "Photo : constructeur",
-    };
+    const { isOpaque } = await sharp(path.join(dir, file)).stats();
+    const c = credits[slug];
+    const details = typeof c === "object" ? c : { credit: c ?? manifest[slug]?.credit ?? "Photo : constructeur" };
+    manifest[slug] = { src: `/cars/${slug}.webp`, width: info.width, height: info.height, ...details,
+      ...(isOpaque ? {} : { cutout: true }) };
     console.log(`${file} -> public/cars/${slug}.webp (${info.width}×${info.height}, ${Math.round(info.size / 1024)} Ko)`);
   }
   if (skipped.length) console.log(`Ignored (no model with that slug): ${skipped.join(", ")}`);
