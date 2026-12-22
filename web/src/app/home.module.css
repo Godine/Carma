@@ -3,8 +3,15 @@
 .list { display: flex; flex-direction: column; gap: 14px; }
 .name { font-size: 16px; font-weight: 700; }
 .meta { font-size: 14px; color: var(--muted); }
-.head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; }
-.head a { font-weight: 600; color: var(--accent-strong); }
+.head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; }
+.head h2 { margin: 0; }
+/* Section links as quiet pills, like the menu, instead of underlined text. */
+.head a { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 6px 14px; border-radius: 999px;
+  background: #fff; border: 1px solid var(--border); font-size: 14px; font-weight: 600; color: var(--ink); text-decoration: none; white-space: nowrap; }
+.head a::after { content: "→"; color: var(--accent-strong); transition: transform 0.15s; }
+.head a:hover { border-color: var(--accent-strong); color: var(--accent-strong); }
+.head a:hover::after { transform: translateX(2px); }
+.head a:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
 .small { font-size: 15px; margin: 0 0 10px; color: var(--ink-2); }
 .shortcuts { display: flex; flex-direction: column; gap: 18px; }
 
@@ -19,7 +26,7 @@
 .phevLead { max-width: 620px; line-height: 1.5; color: rgba(255, 255, 255, 0.85); margin: 0; }
 
 /* Best rated */
-.tops { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.tops { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
 .top { display: grid; grid-template-columns: 120px 1fr; gap: 14px; align-items: center; background: var(--chip); border-radius: 18px; padding: 12px; text-decoration: none; height: 100%; }
 .topPhoto { border-radius: 12px; overflow: hidden; }
 .topBody { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
