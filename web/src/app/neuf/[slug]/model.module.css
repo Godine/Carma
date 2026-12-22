@@ -14,7 +14,8 @@
   border: 1px solid rgba(255, 255, 255, 0.7);
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.08);
 }
-.heroPhoto :global(.car-photo-credit) { right: auto; left: 10px; color: var(--muted); text-shadow: none; }
+.heroPhoto :global(.car-photo-credit) { right: auto; left: 10px; }
+.heroPhoto:global(.car-photo-contain) :global(.car-photo-credit) { color: var(--muted); text-shadow: none; }
 @media (max-width: 900px) {
   .hero { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
   .heroHead, .heroPhoto, .chips, .summary { grid-column: 1; grid-row: auto; }
