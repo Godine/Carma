@@ -51,7 +51,8 @@ h1, h2, h3, p { margin: 0; }
 /* Header */
 .site-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .logo { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
-.logo img { display: block; height: 40px; width: auto; }
+.logo img { display: block; height: 26px; width: auto; }
+@media (max-width: 640px) { .logo img { height: 22px; } }
 .nav, .header-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .pill {
   display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: var(--radius-sm);
