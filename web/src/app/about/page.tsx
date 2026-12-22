@@ -6,6 +6,7 @@ import styles from "./about.module.css";
 
 /** Link to a Creative Commons licence from its short name ("CC BY-SA 3.0 de"). */
 function licenseUrl(name: string): string | null {
+  if (name.trim() === "CC0") return "https://creativecommons.org/publicdomain/zero/1.0/";
   const m = /^CC (BY(?:-SA)?) (\d\.\d)(?: (\w\w))?$/.exec(name.trim());
   if (!m) return null;
   return `https://creativecommons.org/licenses/${m[1].toLowerCase()}/${m[2]}/${m[3] ? `${m[3]}/` : ""}`;
